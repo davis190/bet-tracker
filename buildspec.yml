@@ -250,6 +250,8 @@ phases:
         sam package --template-file "$BUILT_TEMPLATE" --s3-bucket $SAM_BUCKET --output-template-file packaged.yaml --region $AWS_REGION
       - echo "Deploying Lambda functions with SAM..."
       - sam deploy --template-file ${CODEBUILD_SRC_DIR}/packaged.yaml --stack-name ${PROJECT_NAME}-${ENVIRONMENT}-lambdas --s3-bucket $SAM_BUCKET --s3-prefix lambdas --capabilities CAPABILITY_IAM --parameter-overrides Environment=$ENVIRONMENT ProjectName=$PROJECT_NAME ApiGatewayId=$API_GATEWAY_ID ApiGatewayRootResourceId=$API_ROOT_ID AuthorizerId=$AUTHORIZER_ID BetsTableName=$BETS_TABLE_NAME UsersTableName=$USERS_TABLE_NAME UserPoolId=$USER_POOL_ID --region $AWS_REGION --no-fail-on-empty-changeset
+      - echo "Publishing the API stage (a Deployment resource only snapshots routes when it is first created)..."
+      - aws apigateway create-deployment --rest-api-id $API_GATEWAY_ID --stage-name $ENVIRONMENT --description "pipeline ${CODEBUILD_RESOLVED_SOURCE_VERSION}" --region $AWS_REGION
       - echo "Deploying frontend to S3..."
       - aws s3 sync ${CODEBUILD_SRC_DIR}/frontend/dist s3://$FRONTEND_BUCKET --delete
       - echo "Invalidating CloudFront cache..."
