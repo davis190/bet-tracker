@@ -148,6 +148,16 @@ class ApiClient {
     return response.data.data;
   }
 
+  /** The footer's "Report a problem or idea" → App Hub feedback (POST /feedback). */
+  async submitFeedback(body: { text: string; page: string; agent: string; screenshot?: string; name?: string }): Promise<{ id: string }> {
+    try {
+      const response = await this.client.post('/feedback', body);
+      return response.data.data;
+    } catch (e: any) {
+      throw new Error(e?.response?.data?.error?.message || e?.response?.data?.message || "Couldn't send that. Try again.");
+    }
+  }
+
   async changePassword(oldPassword: string, newPassword: string): Promise<void> {
     await this.client.post('/auth/change-password', { oldPassword, newPassword });
   }
