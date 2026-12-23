@@ -136,7 +136,7 @@ def build_betslip_prompt() -> str:
     )
 
 
-def analyze_betslip_image(image_bytes: bytes) -> str:
+def analyze_betslip_image(image_bytes: bytes, email: str | None = None) -> str:
     """
     Send an image of a bet slip to Amazon Bedrock (Nova) and return the raw
     model text output (expected to be a JSON string).
@@ -190,6 +190,11 @@ def analyze_betslip_image(image_bytes: bytes) -> str:
     logger.info(f"Image bytes type: {type(image_bytes)}, length: {len(image_bytes)}")
     logger.info(f"Image bytes first 20 hex: {image_bytes[:20].hex()}")
     
+    import time
+
+    from shared import apphub_usage
+
+    t0 = time.monotonic()
     try:
         # Call Bedrock converse API
         # The 'bytes' field should be raw image bytes - boto3 handles encoding
@@ -221,7 +226,12 @@ def analyze_betslip_image(image_bytes: bytes) -> str:
             },
         )
         logger.info("Bedrock converse API call succeeded")
+        # App Hub LLM usage: model, token counts and who asked — never the image or the reply
+        apphub_usage.report(app="bettracker", model=model_id, tokens=apphub_usage.tokens_from(response), email=email,
+                            feature="betslip_import", latency_ms=int((time.monotonic() - t0) * 1000))
     except Exception as e:
+        apphub_usage.report(app="bettracker", model=model_id, email=email, feature="betslip_import", ok=False,
+                            latency_ms=int((time.monotonic() - t0) * 1000))
         logger.error(f"Bedrock converse API call failed: {type(e).__name__}: {str(e)}")
         logger.error(f"Request details: model={model_id}, format={image_format}, image_bytes_len={len(image_bytes)}")
         logger.error(f"Image bytes first 100 hex: {image_bytes[:100].hex()}")

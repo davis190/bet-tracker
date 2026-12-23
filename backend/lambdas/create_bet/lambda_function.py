@@ -13,6 +13,7 @@ if os.path.exists(shared_path):
 from shared.responses import success_response, error_response, options_response
 from shared.auth import get_user_id_from_event, get_user_email_from_event, require_feature_flag
 from shared.dynamodb import create_bet
+from shared import apphub_usage
 from shared.bet_validator import validate_bet, validate_single_bet, validate_parlay
 
 
@@ -55,6 +56,7 @@ def lambda_handler(event, context):
         # Create bet
         bet = create_bet(user_id, body, user_email)
         
+        apphub_usage.event(app="bettracker", action="bet_create", email=get_user_email_from_event(event))
         return success_response(bet, 201)
     
     except Exception as e:

@@ -87,6 +87,13 @@ Resources:
           USERS_TABLE_NAME: !Ref UsersTableName
           COGNITO_USER_POOL_ID: !Ref UserPoolId
       Policies:
+        - Statement:      # App Hub usage + activity events: names and counts, never content
+            - Effect: Allow
+              Action: events:PutEvents
+              Resource: !Sub arn:aws:events:${AWS::Region}:*:event-bus/apphub-usage
+            - Effect: Allow
+              Action: ssm:GetParameter
+              Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/apphub/usage_bus
         - AWSLambdaBasicExecutionRole
         - Version: '2012-10-17'
           Statement:
@@ -228,6 +235,13 @@ Resources:
           COGNITO_USER_POOL_ID: !Ref UserPoolId
           BEDROCK_MODEL_ID: 'global.anthropic.claude-sonnet-4-6'
       Policies:
+        - Statement:      # App Hub usage + activity events: names and counts, never content
+            - Effect: Allow
+              Action: events:PutEvents
+              Resource: !Sub arn:aws:events:${AWS::Region}:*:event-bus/apphub-usage
+            - Effect: Allow
+              Action: ssm:GetParameter
+              Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/apphub/usage_bus
         - AWSLambdaBasicExecutionRole
         - Version: '2012-10-17'
           Statement:
@@ -256,6 +270,13 @@ Resources:
           USERS_TABLE_NAME: !Ref UsersTableName
           COGNITO_USER_POOL_ID: !Ref UserPoolId
       Policies:
+        - Statement:      # App Hub usage + activity events: names and counts, never content
+            - Effect: Allow
+              Action: events:PutEvents
+              Resource: !Sub arn:aws:events:${AWS::Region}:*:event-bus/apphub-usage
+            - Effect: Allow
+              Action: ssm:GetParameter
+              Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/apphub/usage_bus
         - AWSLambdaBasicExecutionRole
         - Version: '2012-10-17'
           Statement:

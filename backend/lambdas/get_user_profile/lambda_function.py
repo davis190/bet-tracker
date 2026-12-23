@@ -12,6 +12,7 @@ if os.path.exists(shared_path):
 from shared.responses import success_response, error_response, options_response
 from shared.auth import get_user_id_from_event, get_user_email_from_event
 from shared.user_service import get_or_create_user_profile
+from shared import apphub_usage
 
 
 def lambda_handler(event, context):
@@ -36,6 +37,8 @@ def lambda_handler(event, context):
         # Get or create user profile
         profile = get_or_create_user_profile(user_id, user_email)
         
+        # App Hub Activity: the app loads the profile on open → "session" (active days; sign-ins aren't seen here)
+        apphub_usage.event(app="bettracker", action="session", email=get_user_email_from_event(event))
         return success_response(profile)
     
     except Exception as e:
